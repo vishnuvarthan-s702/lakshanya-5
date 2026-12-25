@@ -1,0 +1,5 @@
+# Ignore unselected root images and original unrenamed mp3 copy
+/*.jpeg
+/*.jpg
+/*.png
+/*.mp3

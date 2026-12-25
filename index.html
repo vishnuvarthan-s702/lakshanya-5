@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy 5th Birthday, Lakshanya!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Caveat:wght@600;700&family=Quicksand:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Confetti canvas -->
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <!-- Birthday song (plays automatically when opening surprise) -->
+  <audio id="birthdaySong" src="assets/birthday-song.mp3" preload="auto" loop></audio>
+
+  <!-- Soft drifting sparkles & bubbles -->
+  <div class="sky-details" aria-hidden="true">
+    <span class="bubble b1"></span>
+    <span class="bubble b2"></span>
+    <span class="bubble b3"></span>
+    <span class="bubble b4"></span>
+    <span class="bubble b5"></span>
+    <span class="twinkle t1">✦</span>
+    <span class="twinkle t2">★</span>
+    <span class="twinkle t3">✦</span>
+    <span class="twinkle t4">✿</span>
+  </div>
+
+  <!-- Welcome Surprise Gate: Storybook Ribbon Card -->
+  <div class="surprise-gate" id="surpriseGate" role="dialog" aria-modal="true" aria-label="Open Birthday Surprise">
+    <div class="envelope-stage">
+      <div class="envelope-back" aria-hidden="true"></div>
+      <div class="ribbon-card">
+        <div class="ribbon-h" aria-hidden="true"></div>
+        <div class="ribbon-v" aria-hidden="true"></div>
+        <div class="wax-stamp" aria-hidden="true">
+          <span>5</span>
+        </div>
+
+        <p class="card-tag">A Bright 5th Birthday Gift</p>
+        <h2 class="card-title">For Lakshanya</h2>
+        <p class="card-note">
+          Tap below to unwrap a sunny little album of her sweetest smiles.
+        </p>
+
+        <button type="button" class="btn-open" id="openSurpriseBtn">
+          Open Birthday Surprise
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Centered Celebration Stage -->
+  <div class="stage-shell" id="stageShell">
+    <header class="top-bar">
+      <span class="tiny-badge">Five Years of Sunshine</span>
+      <div class="top-actions">
+        <button type="button" class="btn-song" id="songToggleBtn" aria-label="Pause song">
+          <span id="songIcon">⏸</span>
+          <span id="songLabel">Pause Song</span>
+        </button>
+        <button type="button" class="btn-confetti" id="celebrateBtn">
+          ✨ Celebrate
+        </button>
+      </div>
+    </header>
+
+    <main class="center-stage">
+      <h1 class="main-heading">
+        Happy <span class="badge-five">5th</span> Birthday,
+        <span class="heading-name">Lakshanya!</span>
+      </h1>
+      <p class="main-subtitle">
+        Tiny pigtails, big giggles, soap bubbles, and the sweetest heart.
+      </p>
+
+      <!-- Unique Arched Trio Fan Slideshow -->
+      <div class="fan-slideshow" id="fanSlideshow" aria-label="Lakshanya birthday photo slideshow">
+        <!-- Left peeking arch -->
+        <button type="button" class="fan-side fan-left" id="prevPeek" aria-label="Previous photo">
+          <img id="prevPeekImg" src="" alt="" />
+        </button>
+
+        <!-- Center arched storybook window -->
+        <div class="fan-center" id="fanCenter">
+          <div class="arch-halo" aria-hidden="true"></div>
+          <div class="arch-window" id="archWindow">
+            <!-- Slides injected by script.js -->
+            <div class="arch-progress" aria-hidden="true">
+              <div class="arch-progress-fill" id="progressFill"></div>
+            </div>
+          </div>
+
+          <!-- Playful floating caption tag beneath the arch -->
+          <div class="caption-ribbon">
+            <span class="ribbon-count" id="slideCount">1 / 10</span>
+            <p class="ribbon-text" id="slideCaption"></p>
+          </div>
+        </div>
+
+        <!-- Right peeking arch -->
+        <button type="button" class="fan-side fan-right" id="nextPeek" aria-label="Next photo">
+          <img id="nextPeekImg" src="" alt="" />
+        </button>
+      </div>
+
+      <!-- Minimal arrows + dots -->
+      <div class="pager-row" aria-label="Slide navigation">
+        <button type="button" class="pager-arrow" id="prevBtn" aria-label="Previous photo">&#8249;</button>
+        <div class="pager-dots" id="dotsRow" role="tablist" aria-label="Choose a slide"></div>
+        <button type="button" class="pager-arrow" id="nextBtn" aria-label="Next photo">&#8250;</button>
+      </div>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
