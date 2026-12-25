@@ -232,10 +232,11 @@ function resizeCanvas() {
 resizeCanvas();
 window.addEventListener("resize", resizeCanvas);
 
-function spawnBurst(originX, originY, baseAngle, spread, count, minSpeed, maxSpeed) {
+function launchPartyPoppers() {
+  const w = window.innerWidth;
+  const count = 150;
+
   for (let i = 0; i < count; i++) {
-    const angle = baseAngle + (Math.random() - 0.5) * spread;
-    const speed = minSpeed + Math.random() * (maxSpeed - minSpeed);
     const shapeRoll = Math.random();
     const shape =
       shapeRoll < 0.45 ? "rect" :
@@ -243,38 +244,24 @@ function spawnBurst(originX, originY, baseAngle, spread, count, minSpeed, maxSpe
       shapeRoll < 0.85 ? "circle" : "star";
 
     confettiPieces.push({
-      x: originX + (Math.random() - 0.5) * 18,
-      y: originY + (Math.random() - 0.5) * 18,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed,
+      x: Math.random() * w,
+      y: -20 - Math.random() * 260,
+      vx: (Math.random() - 0.5) * 3.2,
+      vy: 3.2 + Math.random() * 4.8,
       size: shape === "ribbon" ? 12 + Math.random() * 10 : 6 + Math.random() * 7,
       color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
       rotation: Math.random() * Math.PI * 2,
-      rotSpeed: (Math.random() - 0.5) * 0.24,
+      rotSpeed: (Math.random() - 0.5) * 0.18,
       tiltPhase: Math.random() * Math.PI * 2,
-      tiltSpeed: 0.09 + Math.random() * 0.14,
-      drag: 0.968 + Math.random() * 0.016,
-      gravity: 0.24 + Math.random() * 0.14,
+      tiltSpeed: 0.08 + Math.random() * 0.12,
+      drag: 0.992,
+      gravity: 0.08 + Math.random() * 0.06,
       sway: Math.random() * Math.PI * 2,
-      swaySpeed: 0.04 + Math.random() * 0.04,
+      swaySpeed: 0.035 + Math.random() * 0.04,
       opacity: 1,
       shape
     });
   }
-}
-
-function launchPartyPoppers() {
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-
-  // Bottom-left party cannon firing up-right
-  spawnBurst(w * 0.04, h * 0.92, -Math.PI * 0.32, 0.58, 70, 14, 26);
-
-  // Bottom-right party cannon firing up-left
-  spawnBurst(w * 0.96, h * 0.92, -Math.PI * 0.68, 0.58, 70, 14, 26);
-
-  // Soft mid-air popper flash burst
-  spawnBurst(w * 0.5, h * 0.42, -Math.PI * 0.5, Math.PI * 1.4, 38, 6, 15);
 
   if (!confettiFrame) {
     animateConfetti();
