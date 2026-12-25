@@ -14,6 +14,11 @@ const SLIDES = [
     pos: "center 18%"
   },
   {
+    src: "selected/IMG-20230505-WA0000.jpg.jpeg",
+    caption: "Safe in warm cuddles",
+    pos: "center 22%"
+  },
+  {
     src: "selected/IMG-20261223-WA0012.jpg.jpeg",
     caption: "Curious little explorer",
     pos: "center 18%"
@@ -52,6 +57,11 @@ const SLIDES = [
     src: "assets/lakshanya-chocolate-garden.jpg",
     caption: "Sweetest treat in the garden",
     pos: "54% 25%"
+  },
+  {
+    src: "selected/Snapchat-473230815.jpg.jpeg",
+    caption: "Coolest duo ever",
+    pos: "center 32%"
   }
 ];
 
