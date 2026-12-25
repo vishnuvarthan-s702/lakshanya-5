@@ -208,19 +208,19 @@ function tick(now) {
   requestAnimationFrame(tick);
 }
 
-/* Confetti celebration */
+/* Falling Rose Petals celebration */
 const confettiCanvas = document.getElementById("confettiCanvas");
 const ctx = confettiCanvas.getContext("2d");
-let confettiPieces = [];
-let confettiFrame = null;
+let petals = [];
+let petalFrame = null;
 
-const COLORS = [
-  "#f2ae35",
-  "#e46c5c",
-  "#4ea58b",
-  "#ffd97d",
-  "#f7b2a6",
-  "#a7dfd0"
+const PETAL_COLORS = [
+  { main: "#e85d75", highlight: "#f99bb0" },
+  { main: "#d94162", highlight: "#f07a95" },
+  { main: "#f28aa0", highlight: "#fbc4d0" },
+  { main: "#f7b2c1", highlight: "#fde0e7" },
+  { main: "#c93658", highlight: "#eb708c" },
+  { main: "#f4978e", highlight: "#fcc8c2" }
 ];
 
 function resizeCanvas() {
@@ -230,66 +230,94 @@ function resizeCanvas() {
 resizeCanvas();
 window.addEventListener("resize", resizeCanvas);
 
-function launchConfetti(count = 120) {
-  const originX = window.innerWidth * 0.5;
-  const originY = window.innerHeight * 0.32;
+function launchRosePetals(count = 45) {
+  const width = window.innerWidth;
 
   for (let i = 0; i < count; i++) {
-    const angle = Math.random() * Math.PI * 2;
-    const speed = 4 + Math.random() * 11;
-    confettiPieces.push({
-      x: originX + (Math.random() - 0.5) * 180,
-      y: originY + (Math.random() - 0.5) * 60,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed - 6,
-      size: 6 + Math.random() * 7,
-      color: COLORS[i % COLORS.length],
-      rotation: Math.random() * 360,
-      rotationSpeed: (Math.random() - 0.5) * 10,
-      gravity: 0.22 + Math.random() * 0.09,
-      opacity: 1,
-      shape: Math.random() > 0.35 ? "rect" : "circle"
+    const palette = PETAL_COLORS[Math.floor(Math.random() * PETAL_COLORS.length)];
+    petals.push({
+      x: Math.random() * width,
+      y: -30 - Math.random() * 240,
+      size: 11 + Math.random() * 12,
+      vy: 1.4 + Math.random() * 1.9,
+      swayAmp: 0.7 + Math.random() * 1.5,
+      swayFreq: 0.015 + Math.random() * 0.02,
+      phase: Math.random() * Math.PI * 2,
+      rotation: Math.random() * Math.PI * 2,
+      rotSpeed: (Math.random() - 0.5) * 0.045,
+      flipSpeed: 0.02 + Math.random() * 0.035,
+      flipPhase: Math.random() * Math.PI * 2,
+      color: palette.main,
+      highlight: palette.highlight,
+      opacity: 0.86 + Math.random() * 0.14
     });
   }
 
-  if (!confettiFrame) {
-    animateConfetti();
+  if (!petalFrame) {
+    animatePetals();
   }
 }
 
-function animateConfetti() {
+function drawPetal(p) {
+  const s = p.size;
+  const flipScale = 0.45 + 0.55 * Math.abs(Math.cos(p.flipPhase));
+
+  ctx.save();
+  ctx.globalAlpha = p.opacity;
+  ctx.translate(p.x, p.y);
+  ctx.rotate(p.rotation);
+  ctx.scale(1, flipScale);
+
+  const grad = ctx.createRadialGradient(-s * 0.18, -s * 0.25, s * 0.08, 0, 0, s);
+  grad.addColorStop(0, p.highlight);
+  grad.addColorStop(1, p.color);
+  ctx.fillStyle = grad;
+
+  // Soft curved rose petal silhouette
+  ctx.beginPath();
+  ctx.moveTo(0, -s * 0.9);
+  ctx.bezierCurveTo(s * 0.75, -s * 0.85, s * 0.95, s * 0.15, 0, s * 0.95);
+  ctx.bezierCurveTo(-s * 0.95, s * 0.15, -s * 0.75, -s * 0.85, 0, -s * 0.9);
+  ctx.closePath();
+  ctx.fill();
+
+  // Subtle center crease
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, -s * 0.55);
+  ctx.quadraticCurveTo(s * 0.08, 0, 0, s * 0.6);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function animatePetals() {
   ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
 
-  confettiPieces = confettiPieces.filter((p) => {
-    p.x += p.vx;
+  petals = petals.filter((p) => {
+    p.phase += p.swayFreq;
+    p.flipPhase += p.flipSpeed;
+    p.x += Math.sin(p.phase) * p.swayAmp;
     p.y += p.vy;
-    p.vy += p.gravity;
-    p.vx *= 0.99;
-    p.rotation += p.rotationSpeed;
+    p.rotation += p.rotSpeed;
 
-    if (p.y > confettiCanvas.height * 0.85) p.opacity -= 0.024;
-    if (p.opacity <= 0) return false;
-
-    ctx.save();
-    ctx.globalAlpha = p.opacity;
-    ctx.translate(p.x, p.y);
-    ctx.rotate((p.rotation * Math.PI) / 180);
-    ctx.fillStyle = p.color;
-    if (p.shape === "rect") {
-      ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.66);
-    } else {
-      ctx.beginPath();
-      ctx.arc(0, 0, p.size * 0.45, 0, Math.PI * 2);
-      ctx.fill();
+    if (p.y > confettiCanvas.height - 90) {
+      p.opacity -= 0.014;
     }
-    ctx.restore();
+
+    if (p.opacity <= 0 || p.y > confettiCanvas.height + 60) {
+      return false;
+    }
+
+    drawPetal(p);
     return true;
   });
 
-  if (confettiPieces.length > 0) {
-    confettiFrame = requestAnimationFrame(animateConfetti);
+  if (petals.length > 0) {
+    petalFrame = requestAnimationFrame(animatePetals);
   } else {
-    confettiFrame = null;
+    petalFrame = null;
     ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
   }
 }
@@ -323,7 +351,7 @@ openSurpriseBtn.addEventListener("click", () => {
   lastTick = performance.now();
   surpriseGate.classList.add("is-open");
   stageShell.classList.add("is-revealed");
-  launchConfetti(140);
+  launchRosePetals(52);
 
   if (birthdaySong) {
     birthdaySong.currentTime = 0;
@@ -336,7 +364,7 @@ openSurpriseBtn.addEventListener("click", () => {
 
 document
   .getElementById("celebrateBtn")
-  .addEventListener("click", () => launchConfetti(120));
+  .addEventListener("click", () => launchRosePetals(42));
 
 syncChrome(true);
 lastTick = performance.now();
