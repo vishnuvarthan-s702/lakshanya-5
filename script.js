@@ -208,21 +208,20 @@ function tick(now) {
   requestAnimationFrame(tick);
 }
 
-/* Dual Party Popper Confetti Celebration */
+/* Confetti & Petal Canvas Engine (matching sister's birthday popper) */
 const confettiCanvas = document.getElementById("confettiCanvas");
 const ctx = confettiCanvas.getContext("2d");
-let confettiPieces = [];
+let particles = [];
 let confettiFrame = null;
 
-const CONFETTI_COLORS = [
-  "#f2ae35", // marigold gold
-  "#e46c5c", // warm coral
-  "#4ea58b", // sage mint
-  "#ff6b9d", // festive pink
-  "#ffd95c", // bright yellow
-  "#9b72f2", // lavender pop
-  "#ff9b71", // peach burst
-  "#ffffff"  // shimmer white
+const COLORS = [
+  "#B91C68",
+  "#D97724",
+  "#E59A38",
+  "#F4C063",
+  "#FFFDF9",
+  "#2E5A44",
+  "#E85D9E"
 ];
 
 function resizeCanvas() {
@@ -232,116 +231,69 @@ function resizeCanvas() {
 resizeCanvas();
 window.addEventListener("resize", resizeCanvas);
 
-function launchPartyPoppers() {
-  const w = window.innerWidth;
-  const count = 150;
-
+function spawnConfetti({
+  count = 95,
+  originX = window.innerWidth * 0.5,
+  originY = window.innerHeight * 0.3
+} = {}) {
   for (let i = 0; i < count; i++) {
-    const shapeRoll = Math.random();
-    const shape =
-      shapeRoll < 0.45 ? "rect" :
-      shapeRoll < 0.68 ? "ribbon" :
-      shapeRoll < 0.85 ? "circle" : "star";
-
-    confettiPieces.push({
-      x: Math.random() * w,
-      y: -20 - Math.random() * 260,
-      vx: (Math.random() - 0.5) * 3.2,
-      vy: 3.2 + Math.random() * 4.8,
-      size: shape === "ribbon" ? 12 + Math.random() * 10 : 6 + Math.random() * 7,
-      color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 3 + Math.random() * 8;
+    particles.push({
+      x: originX + (Math.random() - 0.5) * 60,
+      y: originY + (Math.random() - 0.5) * 40,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 4.5,
+      size: 5 + Math.random() * 6,
+      color: COLORS[Math.floor(Math.random() * COLORS.length)],
       rotation: Math.random() * Math.PI * 2,
-      rotSpeed: (Math.random() - 0.5) * 0.18,
-      tiltPhase: Math.random() * Math.PI * 2,
-      tiltSpeed: 0.08 + Math.random() * 0.12,
-      drag: 0.992,
-      gravity: 0.08 + Math.random() * 0.06,
-      sway: Math.random() * Math.PI * 2,
-      swaySpeed: 0.035 + Math.random() * 0.04,
-      opacity: 1,
-      shape
+      vRot: (Math.random() - 0.5) * 0.22,
+      shape: Math.random() > 0.35 ? "rect" : "petal",
+      alpha: 1,
+      gravity: 0.16 + Math.random() * 0.08,
+      drag: 0.985
     });
   }
-
   if (!confettiFrame) {
-    animateConfetti();
+    animateParticles();
   }
 }
 
-function drawStar(size) {
-  ctx.beginPath();
-  for (let i = 0; i < 5; i++) {
-    const outerAngle = (i * 2 * Math.PI) / 5 - Math.PI / 2;
-    const innerAngle = outerAngle + Math.PI / 5;
-    const ox = Math.cos(outerAngle) * size;
-    const oy = Math.sin(outerAngle) * size;
-    const ix = Math.cos(innerAngle) * (size * 0.45);
-    const iy = Math.sin(innerAngle) * (size * 0.45);
-    if (i === 0) ctx.moveTo(ox, oy);
-    else ctx.lineTo(ox, oy);
-    ctx.lineTo(ix, iy);
-  }
-  ctx.closePath();
-  ctx.fill();
-}
-
-function drawPiece(p) {
-  const flip = Math.cos(p.tiltPhase);
-  ctx.save();
-  ctx.globalAlpha = p.opacity;
-  ctx.translate(p.x, p.y);
-  ctx.rotate(p.rotation);
-  ctx.fillStyle = p.color;
-  ctx.strokeStyle = p.color;
-
-  if (p.shape === "rect") {
-    ctx.scale(1, Math.max(0.22, Math.abs(flip)));
-    ctx.fillRect(-p.size / 2, -p.size * 0.32, p.size, p.size * 0.64);
-  } else if (p.shape === "ribbon") {
-    ctx.lineWidth = 3;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(-p.size * 0.5, 0);
-    ctx.quadraticCurveTo(0, p.size * 0.45 * flip, p.size * 0.5, 0);
-    ctx.stroke();
-  } else if (p.shape === "star") {
-    drawStar(p.size * 0.72);
-  } else {
-    ctx.beginPath();
-    ctx.arc(0, 0, p.size * 0.42, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  ctx.restore();
-}
-
-function animateConfetti() {
+function animateParticles() {
   ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  particles = particles.filter(
+    (p) => p.alpha > 0.02 && p.y < confettiCanvas.height + 40
+  );
 
-  confettiPieces = confettiPieces.filter((p) => {
+  for (const p of particles) {
     p.vx *= p.drag;
-    p.vy *= p.drag;
-    p.vy += p.gravity;
-    p.sway += p.swaySpeed;
-    p.x += p.vx + Math.sin(p.sway) * 0.9;
+    p.vy = p.vy * p.drag + p.gravity;
+    p.x += p.vx;
     p.y += p.vy;
-    p.rotation += p.rotSpeed;
-    p.tiltPhase += p.tiltSpeed;
-
-    if (p.y > confettiCanvas.height * 0.78) {
-      p.opacity -= 0.018;
+    p.rotation += p.vRot;
+    if (p.y > confettiCanvas.height * 0.72) {
+      p.alpha -= 0.018;
     }
 
-    if (p.opacity <= 0 || p.y > confettiCanvas.height + 50) {
-      return false;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, p.alpha);
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rotation);
+    ctx.fillStyle = p.color;
+
+    if (p.shape === "petal") {
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p.size * 0.75, p.size * 0.42, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillRect(-p.size / 2, -p.size * 0.32, p.size, p.size * 0.64);
     }
 
-    drawPiece(p);
-    return true;
-  });
+    ctx.restore();
+  }
 
-  if (confettiPieces.length > 0) {
-    confettiFrame = requestAnimationFrame(animateConfetti);
+  if (particles.length > 0) {
+    confettiFrame = requestAnimationFrame(animateParticles);
   } else {
     confettiFrame = null;
     ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
@@ -377,7 +329,11 @@ openSurpriseBtn.addEventListener("click", () => {
   lastTick = performance.now();
   surpriseGate.classList.add("is-open");
   stageShell.classList.add("is-revealed");
-  launchPartyPoppers();
+  spawnConfetti({
+    count: 95,
+    originX: window.innerWidth * 0.5,
+    originY: window.innerHeight * 0.3
+  });
 
   if (birthdaySong) {
     birthdaySong.currentTime = 0;
@@ -388,9 +344,13 @@ openSurpriseBtn.addEventListener("click", () => {
   }
 });
 
-document
-  .getElementById("celebrateBtn")
-  .addEventListener("click", launchPartyPoppers);
+document.getElementById("celebrateBtn").addEventListener("click", () => {
+  spawnConfetti({
+    count: 115,
+    originX: window.innerWidth * 0.5,
+    originY: window.innerHeight * 0.3
+  });
+});
 
 syncChrome(true);
 lastTick = performance.now();
